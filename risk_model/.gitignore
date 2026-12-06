@@ -1,0 +1,5 @@
+# Raw Kaggle data (~120 MB) and generated tables: download/re-create instead of committing
+data/raw/
+data/processed/
+__pycache__/
+.ipynb_checkpoints/

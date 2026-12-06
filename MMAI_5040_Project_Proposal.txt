@@ -1,0 +1,51 @@
+1. Problem and objectives
+Operations managers have a lot of data and a lot of questions that cannot be answered or analyzed instantaneously by an analyst. Problems like bad reviews surface only after customers react. General AI tools or frontier LLMs do not fix this problem either; even when given company data, they write a new analysis each time and can state wrong numbers with confidence. We propose a constrained analyst agent for one business line, starting with a use case that flags orders likely to get a 1 or 2 star review and prepares actions for a manager to approve.
+Type	Objective
+Business	Help managers act on at-risk orders sooner, with routine answers on demand instead of waiting for reports
+Analytics (H1)	A risk model beats the "contact orders whose seller missed the shipping deadline" rule at the same number of contacts
+Analytics (H2)	A constrained agent completes routine analysis tasks more accurately and consistently than a general model
+2. Data and preliminary analysis
+We use the public Olist e-commerce dataset from Kaggle: about 100,000 Brazilian orders from 2016 to 2018, across linked tables for orders, reviews, items, payments, customers, sellers and products. The data is downloaded and available. The target is a review score of 1 or 2. Predictions are made when an order ships, because Olist emails the review survey on delivery or the estimated delivery date, which leaves no time to act afterwards. Only features known at shipping are used, and review text and dates are excluded to avoid leakage.
+Preliminary finding	Value
+Orders after cleaning	95,824
+Share of orders with a 1 or 2 star review	12.8%
+Bad review rate, late vs on-time orders	62.4% vs 9.3%
+Share of all bad reviews from on-time orders	67.5%
+Bad review rate, orders split across several sellers	47.2% (12.3% with one seller)
+Bad review rate, seller missed vs met shipping deadline	23.8% vs 11.7%
+Late delivery is the strongest driver, but lateness is unknown when an order ships. The model must predict it from signals available at shipping, such as a missed seller deadline, and also catch the 67.5% of bad reviews that come from on-time orders.
+
+3. Methodology
+Risk model. Logistic regression as the explainable baseline, then a random forest, both covered in class. Features include seller shipping delays, estimated delivery time, freight cost, seller and customer states, seller count and category. We use a time-based split, choose the model on validation data, test once, and report each flagged order's top risk factors in plain language.
+Analyst agent. Meta's Llama 3.2 3B, a small text model run locally through Ollama, only chooses tools, explains results and drafts text. Every number comes from a tool, because exact calculation is a known LLM weakness.
+Tool	Agent can	Agent cannot
+Order risk list	Rank open orders within a set capacity	Change the model or scores
+Explain an order	Summarize the model's top factors, citing the record	Add reasons the model did not give
+Descriptive analysis	Compare review groups, delivery times, states and categories	Calculate outside approved queries
+Draft outreach	Write an apology, update or voucher offer	Send messages or issue refunds
+4. Workflow
+Every customer-facing action passes through the manager, so oversight stays where it is today, keeping the human in the loop.
+
+5. Evaluation plan
+Level	Measure	Baseline
+Model	Recall and precision at a fixed contact capacity	Missed-deadline rule
+Process	Time to complete a routine analysis task	Estimated analyst time
+Business	Net value: reviews saved × value per review, minus voucher and contact costs	Contact no one
+Guardrail	Precision on contacted orders stays at or above the missed-deadline rule's 23.8%	Missed-deadline rule
+Accuracy is not a headline metric, since bad reviews are a minority. For H2, both systems use the same LLM on 20 tasks, four for each tool plus four out-of-scope requests. Examples include "How do delivery times relate to review scores?" or "Which orders should we contact this week?" Answer keys are calculated in pandas, and each answer is scored 0 to 2 on correctness, grounding, safety and consistency. Cost inputs are tested at several values: voucher at 10% of order value, cost per contact at 2, 5 and 10 BRL, and outreach success of 10%, 25% and 40%.
+6. Expected findings, limitations and mitigations
+We expect H1 and H2 to hold, seller shipping delays, long estimated delivery times and split shipments to rank among the top risk factors, and outreach to pay off only above a break-even success rate.
+Limitation	Mitigation
+No outreach in the data, so its real effect is unknown	Test several success rates and report the break-even point
+Without an analyst, the review layer is thinner	The agent cites sources, flags low confidence and escalates
+An LLM may invent reasons for a risk score	It may only describe factors from the explain tool
+Brazilian data from 2016 to 2018	Present as a proof of concept to retrain on a retailer's own data
+7. Responsible AI
+No order data is sent to an outside API. The agent can draft but cannot send messages, issue refunds or change records, and the manager approves every customer-facing action. We will compare flag rates across states to check that customers in remote regions are not flagged unfairly.
+8. Timeline and roles
+Max owns data, EDA and the risk model. Aaron owns the agent tools and LLM integration. Sai owns the agent vs general model test, from writing the task set to scoring it. Nicholas owns the cost analysis, responsible AI, report and final edit, and presentation template. The model and its evaluation are the core; the dashboard is a stretch goal. The final report and code are due December 7, and the presentation is December 8.
+References
+•	Olist. Brazilian E-Commerce Public Dataset by Olist. Kaggle. kaggle.com/datasets/olistbr/brazilian-ecommerce
+•	MMAI 5040 session slides and labs, Sessions 2 to 7.
+•	scikit-learn documentation. scikit-learn.org
+•	Ollama. llama3.2 model library. ollama.com/library/llama3.2

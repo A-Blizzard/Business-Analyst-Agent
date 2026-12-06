@@ -1,0 +1,17 @@
+{
+  "model": "Logistic regression (C=0.01)",
+  "test_orders": 25034,
+  "test_bad_reviews": 2468,
+  "test_bad_review_rate": 0.09858592314452345,
+  "capacity_K": 1923,
+  "capacity_share_of_orders": 0.07681553087800591,
+  "model_precision_at_K": 0.28497139885595424,
+  "model_recall_at_K": 0.22204213938411668,
+  "rule_precision": 0.17888715548621945,
+  "rule_recall": 0.1393841166936791,
+  "model_bad_reviews_reached": 548,
+  "rule_bad_reviews_reached": 344,
+  "roc_auc": 0.6520154063477548,
+  "avg_precision": 0.2081100810803176,
+  "guardrail_precision_at_least_rule": true
+}

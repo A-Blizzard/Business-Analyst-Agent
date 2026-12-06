@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.venv-1/
+
+# OS
+.DS_Store
+
+# Large / generated artifacts
+Max_risk_model_files.zip
+audio/*.wav
+
+# Raw Kaggle data (125MB, re-downloadable from the Olist dataset page)
+Olist/
+
+# Knowledge-base embedding cache (rebuilt from knowledge/*.md on first run)
+knowledge/.index.json
+
+# Max's baseline: keep code + model outputs the agent reads (incl. scored_test_orders.csv,
+# ~7MB). Ignore only the 31MB feature table, which notebook 03 regenerates.
+risk_model/data/

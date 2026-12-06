@@ -1,0 +1,11 @@
+pandas>=2.2
+numpy>=2.0
+scikit-learn>=1.5
+requests>=2.32
+flask>=3.0
+pytest>=8.0
+
+# Optional local voice (text-to-speech). Heavy (pulls torch); install only if
+# you want spoken replies. The .venv-1 environment already has these.
+#   kokoro>=0.9
+#   soundfile>=0.12
