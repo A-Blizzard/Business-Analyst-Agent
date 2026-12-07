@@ -175,16 +175,23 @@ class KnowledgeBase:
     def available(self) -> bool:
         return bool(self.chunks)
 
-    def retrieve(self, query: str, k: int = 4, min_score: float = 0.05) -> list[dict]:
+    def retrieve(self, query: str, k: int = 4, min_score: float | None = None) -> list[dict]:
         if not self.chunks:
             return []
         scores = None
+        semantic_used = False
         if self.vectors is not None:
             qv = self.embedder.embed([query])
             if qv is not None:
                 scores = (self.vectors @ qv[0]).astype(np.float32)
+                semantic_used = True
         if scores is None:  # Ollama down or never built -> lexical fallback
             scores = self._tfidf_score(query)
+        if min_score is None:
+            # Dense-embedding cosine sits far higher than TF-IDF overlap even for
+            # unrelated text (off-topic ~0.4-0.5, on-topic >0.6), so the relevance
+            # floor must depend on which scorer produced these scores.
+            min_score = 0.55 if semantic_used else 0.05
         order = np.argsort(-scores)[:k]
         out = []
         for i in order:
