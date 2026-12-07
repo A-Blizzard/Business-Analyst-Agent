@@ -18,6 +18,10 @@ Olist/
 # Knowledge-base embedding cache (rebuilt from knowledge/*.md on first run)
 knowledge/.index.json
 
+# Eval scratch: per-task checkpoint + run log (results.json is kept)
+eval/results.jsonl
+eval/run.log
+
 # Max's baseline: keep code + model outputs the agent reads (incl. scored_test_orders.csv,
 # ~7MB). Ignore only the 31MB feature table, which notebook 03 regenerates.
 risk_model/data/
